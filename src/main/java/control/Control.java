@@ -9,6 +9,7 @@ import view.View;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Objects;
 
 public class Control {
     private static final Logger logger = LogManager.getLogger(Control.class);
@@ -25,7 +26,7 @@ public class Control {
         initTargetDirectory(path);
         Catalog catalog = new Catalog();
 
-        new CatalogFactory(catalog, new File(path).listFiles());
+        new CatalogFactory(catalog, Objects.requireNonNull(new File(path).listFiles()));
         catalog.sort();
 
         logger.info("Catalog size : {}",catalog.getSize());
@@ -45,7 +46,7 @@ public class Control {
             FileUtils.cleanDirectory(targetDirectory);
         }
         else {
-            targetDirectory.mkdir();
+            if(targetDirectory.mkdir()) logger.info("Directory {} created.",targetDirectory);
         }
     }
 

@@ -7,7 +7,7 @@ import pagebuilder.CoursePageBuilder;
 import pagebuilder.DomainPageBuilder;
 
 public class View {
-    private Catalog catalog;
+    private final Catalog catalog;
 
     public View(Catalog catalog) {
         this.catalog = catalog;

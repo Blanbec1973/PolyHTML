@@ -21,7 +21,7 @@ public class CatalogElement implements Comparable<CatalogElement> {
     }
 
     protected void calculateIndexFile() {
-        int result = 0;
+        int result;
         result = this.courseNumber * 100 ;
         if (this.domain == Domain.HARMONIE)
             result+=50;
@@ -35,7 +35,7 @@ public class CatalogElement implements Comparable<CatalogElement> {
                 ", path=" + path +
                 ", courseNumber=" + courseNumber +
                 ", domain=" + domain +
-                ", sujet='" + subject + '\'' +
+                ", subject='" + subject + '\'' +
                 ", fileNumber=" + fileNumber +
                 ", tpNumber=" + tpNumber +
                 '}';

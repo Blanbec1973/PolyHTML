@@ -9,7 +9,7 @@ import view.DocumentHTML;
 import java.io.File;
 
 public class DomainPageBuilder implements BuildPageStrategy {
-    private Domain domain;
+    private final Domain domain;
 
     public DomainPageBuilder(Domain domain) {
         this.domain = domain;
@@ -22,13 +22,13 @@ public class DomainPageBuilder implements BuildPageStrategy {
         documentHTML.buildHead(String.valueOf(this.domain));
         StringBuilder str = new StringBuilder();
 
-        str.append("\t<H1>"+this.domain+"</H1>\n");
+        str.append("\t<H1>").append(this.domain).append("</H1>\n");
 
         for (CatalogElement o1 : catalog.getCatalogElements()) {
             if (o1.getFileNumber() == 0 && o1.getDomain() == this.domain) {
                 String fileName = o1.getDomain().toString()+o1.getCourseNumber();
-                str.append("<a href=\""+ Control.getRootSite()+fileName+".html\"");
-                str.append("\t<p>"+o1.getCourseNumber()+" - "+o1.getSubject()+"</p></a>\n");
+                str.append("<a href=\"").append(Control.getRootSite()).append(fileName).append(".html\"");
+                str.append("\t<p>").append(o1.getCourseNumber()).append(" - ").append(o1.getSubject()).append("</p></a>\n");
             }
         }
 

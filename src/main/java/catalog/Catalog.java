@@ -40,7 +40,9 @@ public class Catalog {
 
     public void dump() {
         for (CatalogElement c:catalogElements) {
-            logger.info(c.toString());
+            if (logger.isInfoEnabled()) {
+                logger.info(c.toString());
+            }
         }
     }
 

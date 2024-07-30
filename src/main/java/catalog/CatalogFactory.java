@@ -83,10 +83,17 @@ public class CatalogFactory {
     }
 
     private int calculateFileNumber(String fileName) {
-        int first = fileName.indexOf("-")+1;
-        int end = fileName.indexOf("-",first);
-        String temp = fileName.substring(first, end);
-        return Integer.parseInt(temp.trim());
+        int result = 0;
+        try {
+            int first = fileName.indexOf("-")+1;
+            int end = fileName.indexOf("-",first);
+            String temp = fileName.substring(first, end);
+            result = Integer.parseInt(temp.trim());
+        } catch (Exception e) {
+            logger.error(e.getMessage());
+            System.exit(-1);
+        }
+        return result;
     }
 
     private String calculateSubject(String fileName) {

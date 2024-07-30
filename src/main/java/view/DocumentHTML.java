@@ -23,7 +23,7 @@ public class DocumentHTML {
     }
 
     public void buildBody(String body) {
-        this.body = "<body>\n"+body+"</body>\n";
+        this.body = "<body>\n"+body+"\n</body>\n";
     }
 
     public void saveToFile(File f) {

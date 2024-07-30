@@ -2,6 +2,8 @@ package utils.html;
 
 public class UtilsHtml {
 
+    public static String HOME_HARMONIE="<a href=\"C:/Users/heynerr/Downloads/Polyphonies/html/HARMONIE.html\"> <Div align=right>Home Harmonie</Div></a>";
+
 private UtilsHtml() {
     throw new IllegalStateException("Utility class.");
 }
@@ -9,7 +11,7 @@ private UtilsHtml() {
 
     public static String buildEmbed(String src, String width, String height) {
         StringBuilder str = new StringBuilder();
-        str.append("<embed src=\"");
+        str.append("\t<embed src=\"");
         str.append(src);
         str.append("\" width=\"");
         str.append(width);

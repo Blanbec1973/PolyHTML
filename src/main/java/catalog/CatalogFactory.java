@@ -57,7 +57,14 @@ public class CatalogFactory {
         int end = fileName.indexOf(" ",first);
         String temp = fileName.substring(first+1,end);
         String temp2= temp.trim();
-        int temp3 = Integer.parseInt(temp2);
+        int temp3 = 0;
+        try {
+            temp3 = Integer.parseInt(temp2);
+        } catch (NumberFormatException e) {
+            logger.error( "{} - Error during parseInt : {}",e.getMessage(), fileName);
+            System.exit(-1);
+        }
+
         if (temp3 ==1)
             return Domain.MELODIE;
         else

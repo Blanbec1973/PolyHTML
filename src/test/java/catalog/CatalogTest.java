@@ -1,37 +1,55 @@
 package catalog;
 
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
 
-import static org.junit.jupiter.api.Assertions.*;
-@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 class CatalogTest {
     private Catalog catalog;
 
-    @org.junit.jupiter.api.BeforeAll
+    @BeforeEach
     void setUp() {
         catalog = new Catalog();
     }
+
     @Test
-    @Order(1)
-    void add() {
-        catalog.add(Path.of("toto.txt"), 10, Domain.HARMONIE, "Subject 1", 24, 2);
-        catalog.add(Path.of("toto2.txt"), 15, Domain.MELODIE, "Subject 2", 14, 1);
-        assertEquals("toto2.txt", catalog.getPath(1).toString());
-        assertEquals(15, catalog.getCourseNumber(1));
-        assertEquals(Domain.MELODIE, catalog.getDomain(1));
-        assertEquals("Subject 2", catalog.getSubject(1));
-        assertEquals(14, catalog.getFileNumber(1));
-        assertEquals(1, catalog.getTpNumber(1));
+    void addsAndExposesCatalogElements() {
+        Path path = Path.of("lesson.pdf");
+        catalog.add(path, 12, Domain.MELODIE, "Subject", 14, 1);
+
+        assertEquals(1, catalog.getSize());
+        assertEquals(path, catalog.getPath(0));
+        assertEquals(12, catalog.getCourseNumber(0));
+        assertEquals(Domain.MELODIE, catalog.getDomain(0));
+        assertEquals("Subject", catalog.getSubject(0));
+        assertEquals(14, catalog.getFileNumber(0));
+        assertEquals(1, catalog.getTpNumber(0));
+        assertTrue(catalog.toString(0).contains("Subject"));
     }
 
     @Test
-    @Order(2)
-    void getSize() {
-        assertEquals(2,catalog.getSize());
+    void addsAnExistingElementAndSortsByCalculatedIndex() {
+        CatalogElement later = element("later.pdf", 12, Domain.MELODIE, 0);
+        CatalogElement earlier = element("earlier.pdf", 8, Domain.HARMONIE, 2);
+        catalog.add(later);
+        catalog.add(earlier);
+
+        catalog.sort();
+
+        assertSame(earlier, catalog.getCatalogElements().getFirst());
+        assertSame(later, catalog.getCatalogElements().getLast());
+        catalog.dump();
     }
 
-
+    private CatalogElement element(String path, int course, Domain domain, int fileNumber) {
+        CatalogElement element = new CatalogElement(Path.of(path), course, domain, "Subject",
+                fileNumber, 0);
+        element.calculateIndexFile();
+        return element;
+    }
 }

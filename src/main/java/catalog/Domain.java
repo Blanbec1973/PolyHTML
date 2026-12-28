@@ -1,3 +1,3 @@
 package catalog;
 
-public enum Domain {HARMONIE, MELODIE}
+public enum Domain {HARMONIE, ARRANGEMENT, MELODIE}

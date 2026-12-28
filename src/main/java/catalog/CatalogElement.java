@@ -21,6 +21,11 @@ public class CatalogElement implements Comparable<CatalogElement> {
     }
 
     protected void calculateIndexFile() {
+        if (this.domain == Domain.ARRANGEMENT) {
+            this.indexFile = this.courseNumber * 10000 + this.fileNumber;
+            return;
+        }
+
         int result;
         result = this.courseNumber * 100 ;
         if (this.domain == Domain.HARMONIE)

@@ -28,6 +28,25 @@ public class CatalogFactory {
     }
 
     private void processFile(String fileName) {
+        if (fileName.startsWith("Cours A")) {
+            logger.log(Level.DEBUG,"Arrangement file {}", fileName);
+            catalogElement = new CatalogElement(null,0,null,null,0,0);
+            catalogElement.setFileNumber(calculateFileNumber(fileName));
+            catalogElement.setPath(calculatePath(fileName));
+            catalogElement.setCourseNumber(calculateCourseNumber(fileName));
+            catalogElement.setDomain(calculateDomain(fileName));
+            catalogElement.setSubject(calculateSubject(fileName));
+            catalogElement.setTpNumber(calculateTpNumber());
+            catalogElement.calculateIndexFile();
+            catalog.add(catalogElement);
+
+            if (logger.isDebugEnabled()) {
+                logger.debug("Insert : {}", catalog.toString(catalog.getSize() - 1));
+            }
+            return;
+        }
+
+
         if (fileName.startsWith("Cours")) {
             logger.log(Level.DEBUG,"file {}", fileName);
             catalogElement = new CatalogElement(null,0,null,null,0,0);
@@ -53,6 +72,10 @@ public class CatalogFactory {
     }
     private Domain calculateDomain(String fileName) {
         logger.log(Level.DEBUG, "calculateDomain : {}",fileName);
+        if (fileName.startsWith("Cours A")) {
+            return Domain.ARRANGEMENT;
+        }
+
         int first = fileName.indexOf(".");
         int end = fileName.indexOf(" ",first);
         String temp = fileName.substring(first+1,end);
@@ -72,10 +95,24 @@ public class CatalogFactory {
     }
     private int calculateCourseNumber(String fileName) {
         logger.log(Level.DEBUG,"calculateCourseNumber : {}",fileName);
+        if (fileName.startsWith("Cours A")) {
+            int first = "Cours A".length();
+            int end = fileName.indexOf(" - ", first);
+            if (end < 0) {
+                throw new IllegalArgumentException("Invalid arrangement file name: " + fileName);
+            }
+            String arrangementNumber = fileName.substring(first, end);
+            if (!arrangementNumber.matches("\\d{1,2}")) {
+                throw new IllegalArgumentException("Invalid arrangement number in file name: " + fileName);
+            }
+            return Integer.parseInt(arrangementNumber);
+        }
+
         int first = fileName.indexOf(" ")+1;
         int end = fileName.indexOf(".");
         String temp = fileName.substring(first,end);
         String temp2= temp.trim();
+        logger.log(Level.DEBUG,"calculateCourseNumber temp2 : *{}*",temp2);
         return Integer.parseInt(temp2);
     }
 

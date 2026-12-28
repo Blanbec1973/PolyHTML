@@ -55,8 +55,9 @@ class CatalogFactoryTest {
         createFile("Cours A123 - 0 - Invalid.pdf");
 
         Catalog catalog = new Catalog();
+        File[] files = inputDirectory.toFile().listFiles();
         assertThrows(IllegalArgumentException.class,
-                () -> new CatalogFactory(catalog, inputDirectory.toFile().listFiles()));
+                () -> new CatalogFactory(catalog, files));
     }
 
     private void createFile(String name) throws IOException {

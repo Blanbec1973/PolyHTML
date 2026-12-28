@@ -28,8 +28,8 @@ class CatalogElementTest {
         assertEquals(first, sameIndex);
         assertEquals(first.hashCode(), sameIndex.hashCode());
         assertNotEquals(first, differentIndex);
-        assertNotEquals(first, null);
-        assertNotEquals(first, "not a catalog element");
+        assertNotEquals(null, first);
+        assertNotEquals("not a catalog element", first);
     }
 
     @Test

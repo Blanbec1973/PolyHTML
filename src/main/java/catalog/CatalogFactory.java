@@ -9,6 +9,7 @@ import java.nio.file.Path;
 
 public class CatalogFactory {
     private static final Logger logger = LogManager.getLogger(CatalogFactory.class);
+    public static final String COURS_A = "Cours A";
     private final Catalog catalog;
     private CatalogElement catalogElement;
 
@@ -28,7 +29,7 @@ public class CatalogFactory {
     }
 
     private void processFile(String fileName) {
-        if (fileName.startsWith("Cours A")) {
+        if (fileName.startsWith(COURS_A)) {
             logger.log(Level.DEBUG,"Arrangement file {}", fileName);
             catalogElement = new CatalogElement(null,0,null,null,0,0);
             catalogElement.setFileNumber(calculateFileNumber(fileName));

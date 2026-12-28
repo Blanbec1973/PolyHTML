@@ -96,7 +96,7 @@ public class CatalogElement implements Comparable<CatalogElement> {
 
     @Override
     public int compareTo(CatalogElement o) {
-        return (this.indexFile)-(o.indexFile);
+        return Integer.compare(this.indexFile, o.indexFile);
     }
 
     @Override

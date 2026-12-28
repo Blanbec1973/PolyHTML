@@ -15,15 +15,17 @@ class CatalogFactoryTest {
     Path inputDirectory;
 
     @Test
-    void loadsArrangementAndExistingCourseFileNames() throws IOException {
+    void loadsArrangementContrepointAndExistingCourseFileNames() throws IOException {
         createFile("Cours A1 - 0 - Arrangement title.pdf");
         createFile("Cours A12 - 14 - Arrangement section.pdf");
+        createFile("Cours C41 - 0 - Contrepoint title.pdf");
+        createFile("Cours C55 - 5 - Contrepoint section.pdf");
         createFile("Cours 12.1 - 5 - Melody section.pdf");
 
         Catalog catalog = new Catalog();
         new CatalogFactory(catalog, inputDirectory.toFile().listFiles());
 
-        assertEquals(3, catalog.getSize());
+        assertEquals(5, catalog.getSize());
         CatalogElement arrangement = find(catalog, Domain.ARRANGEMENT, 1, 0);
         assertEquals("Arrangement title", arrangement.getSubject());
         assertEquals(0, arrangement.getTpNumber());
@@ -31,6 +33,14 @@ class CatalogFactoryTest {
         CatalogElement arrangementTwelve = find(catalog, Domain.ARRANGEMENT, 12, 14);
         assertEquals("Arrangement section", arrangementTwelve.getSubject());
         assertEquals(1, arrangementTwelve.getTpNumber());
+
+        CatalogElement contrepoint = find(catalog, Domain.CONTREPOINT, 41, 0);
+        assertEquals("Contrepoint title", contrepoint.getSubject());
+        assertEquals(0, contrepoint.getTpNumber());
+
+        CatalogElement contrepointFiftyFive = find(catalog, Domain.CONTREPOINT, 55, 5);
+        assertEquals("Contrepoint section", contrepointFiftyFive.getSubject());
+        assertEquals(0, contrepointFiftyFive.getTpNumber());
 
         CatalogElement melody = find(catalog, Domain.MELODIE, 12, 5);
         assertEquals("Melody section", melody.getSubject());
@@ -51,13 +61,19 @@ class CatalogFactoryTest {
     }
 
     @Test
-    void rejectsArrangementNumbersLongerThanTwoDigits() throws IOException {
+    void rejectsSpecialDomainNumbersLongerThanTwoDigits() throws IOException {
         createFile("Cours A123 - 0 - Invalid.pdf");
 
         Catalog catalog = new Catalog();
-        File[] files = inputDirectory.toFile().listFiles();
+        File[] arrangementFiles = inputDirectory.toFile().listFiles();
         assertThrows(IllegalArgumentException.class,
-                () -> new CatalogFactory(catalog, files));
+                () -> new CatalogFactory(catalog, arrangementFiles));
+
+        Files.delete(inputDirectory.resolve("Cours A123 - 0 - Invalid.pdf"));
+        createFile("Cours C123 - 0 - Invalid.pdf");
+        File[] contrepointFiles = inputDirectory.toFile().listFiles();
+        assertThrows(IllegalArgumentException.class,
+                () -> new CatalogFactory(new Catalog(), contrepointFiles));
     }
 
     private void createFile(String name) throws IOException {

@@ -7,6 +7,8 @@ import control.Control;
 import view.DocumentHTML;
 
 import java.io.File;
+import java.util.Map;
+import java.util.TreeMap;
 
 public class DomainPageBuilder implements BuildPageStrategy {
     private final Domain domain;
@@ -21,28 +23,52 @@ public class DomainPageBuilder implements BuildPageStrategy {
         DocumentHTML documentHTML = new DocumentHTML();
         documentHTML.buildHead(String.valueOf(this.domain));
         StringBuilder str = new StringBuilder();
-        int [] tabCourses = new int[1000];
+        Map<Integer, CatalogElement> courses = new TreeMap<>();
 
         str.append("\t<H1>").append(this.domain).append("</H1>\n");
 
-        for (CatalogElement o1 : catalog.getCatalogElements()) {
-            if (o1.getFileNumber() == 0 && o1.getDomain() == this.domain) {
-                String fileName = o1.getDomain().toString()+o1.getCourseNumber();
-                str.append("<a href=\"").append(Control.getRootSite()).append(fileName).append(".html\"");
-                str.append("\t<p>").append(o1.getCourseNumber()).append(" - ").append(o1.getSubject()).append("</p></a>\n");
-                tabCourses[o1.getCourseNumber()]= o1.getCourseNumber();
+        for (CatalogElement element : catalog.getCatalogElements()) {
+            if (element.getDomain() != this.domain) {
+                continue;
             }
-            if (o1.getFileNumber() ==2 && o1.getDomain() == this.domain &&
-                    tabCourses[o1.getCourseNumber()] != o1.getCourseNumber()) {
-                String fileName = o1.getDomain().toString()+o1.getCourseNumber();
-                str.append("<a href=\"").append(Control.getRootSite()).append(fileName).append(".html\"");
-                str.append("\t<p>").append(o1.getCourseNumber()).append(" - ").append(o1.getSubject()).append("</p></a>\n");
-                tabCourses[o1.getCourseNumber()]= o1.getCourseNumber();
+
+            CatalogElement selected = courses.get(element.getCourseNumber());
+            if (selected == null || selectionPriority(element) > selectionPriority(selected)) {
+                courses.put(element.getCourseNumber(), element);
             }
+        }
+
+        for (CatalogElement element : courses.values()) {
+            String fileName = element.getDomain() + String.valueOf(element.getCourseNumber());
+            String title = determineTitle(element);
+            str.append("<a href=\"").append(Control.getRootSite()).append(fileName).append(".html\">\n");
+            str.append("\t<p>").append(element.getCourseNumber()).append(" - ").append(title)
+                    .append("</p></a>\n");
         }
 
         documentHTML.buildBody(str.toString());
         documentHTML.saveToFile(new File(Control.getRootSite()+this.domain+".html"));
 
+    }
+
+    private int selectionPriority(CatalogElement element) {
+        if (element.getFileNumber() == 0) {
+            return 2;
+        }
+        if (element.getFileNumber() == 2) {
+            return 1;
+        }
+        return 0;
+    }
+
+    private String determineTitle(CatalogElement element) {
+        if (element.getFileNumber() == 0 || element.getFileNumber() == 2) {
+            return element.getSubject();
+        }
+        if (this.domain == Domain.CONTREPOINT) {
+            return ContrepointConstants.COURSE_TITLES.getOrDefault(element.getCourseNumber(),
+                    ContrepointConstants.TITLE_TO_BE_DETERMINED);
+        }
+        return "Titre à déterminer";
     }
 }

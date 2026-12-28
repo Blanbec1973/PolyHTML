@@ -10,6 +10,7 @@ import java.nio.file.Path;
 public class CatalogFactory {
     private static final Logger logger = LogManager.getLogger(CatalogFactory.class);
     public static final String COURS_A = "Cours A";
+    public static final String COURS_C = "Cours C";
     private final Catalog catalog;
     private CatalogElement catalogElement;
 
@@ -29,8 +30,8 @@ public class CatalogFactory {
     }
 
     private void processFile(String fileName) {
-        if (fileName.startsWith(COURS_A)) {
-            logger.log(Level.DEBUG,"Arrangement file {}", fileName);
+        if (fileName.startsWith(COURS_A) || fileName.startsWith(COURS_C)) {
+            logger.log(Level.DEBUG,"Special-domain file {}", fileName);
             catalogElement = new CatalogElement(null,0,null,null,0,0);
             catalogElement.setFileNumber(calculateFileNumber(fileName));
             catalogElement.setPath(calculatePath(fileName));
@@ -73,8 +74,11 @@ public class CatalogFactory {
     }
     private Domain calculateDomain(String fileName) {
         logger.log(Level.DEBUG, "calculateDomain : {}",fileName);
-        if (fileName.startsWith("Cours A")) {
+        if (fileName.startsWith(COURS_A)) {
             return Domain.ARRANGEMENT;
+        }
+        if (fileName.startsWith(COURS_C)) {
+            return Domain.CONTREPOINT;
         }
 
         int first = fileName.indexOf(".");
@@ -96,17 +100,18 @@ public class CatalogFactory {
     }
     private int calculateCourseNumber(String fileName) {
         logger.log(Level.DEBUG,"calculateCourseNumber : {}",fileName);
-        if (fileName.startsWith("Cours A")) {
-            int first = "Cours A".length();
+        if (fileName.startsWith(COURS_A) || fileName.startsWith(COURS_C)) {
+            String prefix = fileName.startsWith(COURS_A) ? COURS_A : COURS_C;
+            int first = prefix.length();
             int end = fileName.indexOf(" - ", first);
             if (end < 0) {
-                throw new IllegalArgumentException("Invalid arrangement file name: " + fileName);
+                throw new IllegalArgumentException("Invalid special-domain file name: " + fileName);
             }
-            String arrangementNumber = fileName.substring(first, end);
-            if (!arrangementNumber.matches("\\d{1,2}")) {
-                throw new IllegalArgumentException("Invalid arrangement number in file name: " + fileName);
+            String courseNumber = fileName.substring(first, end);
+            if (!courseNumber.matches("\\d{1,2}")) {
+                throw new IllegalArgumentException("Invalid course number in file name: " + fileName);
             }
-            return Integer.parseInt(arrangementNumber);
+            return Integer.parseInt(courseNumber);
         }
 
         int first = fileName.indexOf(" ")+1;

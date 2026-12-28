@@ -46,6 +46,8 @@ Cours <numéro de cours>.<code de domaine> - <numéro de fichier> - <sujet>.<ext
 
 Par exemple, `Cours 12.1 - 0 - Les intervalles.pdf` donne le cours 12, le domaine `MELODIE`, le fichier 0 et le sujet `Les intervalles`. Les séparateurs et leur ordre sont significatifs : le code s'appuie sur les espaces, points et tirets pour découper le nom. Le premier point sépare le numéro de cours du code de domaine ; le premier tiret et le tiret suivant délimitent le numéro de fichier ; le sujet est lu jusqu'au point d'extension.
 
+Les noms spéciaux utilisent un préfixe avec une lettre de domaine et un numéro de cours sur un ou deux chiffres : `Cours Axx - ...` pour `ARRANGEMENT` et `Cours Cxx - ...` pour `CONTREPOINT`. Par exemple, `Cours C41 - 5 - Fugue.pdf` est chargé comme cours 41 du domaine `CONTREPOINT`. Les domaines arrangement et contrepoint utilisent le même calcul d'index de catalogue.
+
 Le code de domaine numérique `1` signifie `MELODIE`. Toute autre valeur numérique devient `HARMONIE`. Les noms mal formés ou les valeurs non numériques peuvent interrompre le processus ; il n'y a pas de validation préalable du dossier.
 
 Le numéro de TP est déduit du numéro de fichier, sans être utilisé pour construire les pages :
@@ -59,13 +61,13 @@ Le numéro de TP est déduit du numéro de fichier, sans être utilisé pour con
 
 ### Pages produites
 
-- `home.html` : page d'accueil « Polyphonies », avec des liens vers les deux domaines.
-- `HARMONIE.html` et `MELODIE.html` : listes des cours par domaine.
-- `HARMONIE<numéro>.html` et `MELODIE<numéro>.html` : une page par couple domaine/cours présent dans le catalogue.
+- `home.html` : page d'accueil « Polyphonies », avec des liens vers les quatre domaines.
+- `HARMONIE.html`, `CONTREPOINT.html`, `ARRANGEMENT.html` et `MELODIE.html` : listes des cours par domaine.
+- `<DOMAINE><numéro>.html` : une page par couple domaine/cours présent dans le catalogue.
 
-La page de domaine choisit un cours à partir du fichier numéro 0 s'il existe ; à défaut, elle utilise le fichier numéro 2. La page de cours intègre le fichier numéro 0 à son initialisation, puis ajoute les fichiers numéros 5, 14 et 24 rencontrés ensuite, avec une taille d'affichage de 1200 × 600. En conséquence, un cours sans fichier 0 dont le premier fichier trié est 5, 14 ou 24 n'intègre pas ce premier fichier. Les autres numéros ne sont pas affichés par ce générateur.
+La page de domaine choisit une entrée par cours : fichier numéro 0 en priorité, puis numéro 2. Si aucun des deux n'existe, le cours reste listé à partir d'un autre fichier chargé et son titre provisoire est « Titre à déterminer ». Pour `CONTREPOINT`, les titres de repli des cours 41 à 55 sont pris dans `ContrepointConstants`; ils valent tous actuellement « Titre à déterminer » et pourront être remplacés individuellement. Les autres domaines gardent leur libellé de repli générique. La page de cours intègre le fichier numéro 0 à son initialisation, puis ajoute les fichiers numéros 5, 14 et 24 rencontrés ensuite, avec une taille d'affichage de 1200 × 600. En conséquence, un cours sans fichier 0 dont le premier fichier trié est 5, 14 ou 24 n'intègre pas ce premier fichier. Les autres numéros ne sont pas affichés par ce générateur.
 
-Les fichiers de page sont nommés avec le nom d'énumération en majuscules, alors que les liens de la page d'accueil visent `melodie.html` et `harmonie.html` en minuscules. Cela fonctionne généralement sur les systèmes de fichiers insensibles à la casse, mais peut casser la navigation sur un système sensible à la casse. Les liens étant générés à partir du chemin local fourni, le site n'est pas directement portable vers un autre emplacement sans régénération ou adaptation des chemins.
+Les noms de fichiers des pages de domaine et les liens de la page d'accueil utilisent maintenant les noms d'énumération en majuscules, par exemple `MELODIE.html` et `CONTREPOINT.html`. Les liens vers les documents restent construits à partir du chemin local fourni ; le site n'est donc pas directement portable vers un autre emplacement sans régénération ou adaptation des chemins.
 
 ## Paramètres actuellement codés en dur
 
@@ -74,12 +76,12 @@ Les éléments ci-dessous ne sont pas fournis dans un fichier de configuration :
 | Classe / fichier | Valeurs ou règles fixées | Effet |
 |---|---|---|
 | `control.Control` | Un seul argument `args[0]` ; chemins suffixés par `/`, sous-dossier de sortie `html` | Le chemin source doit être passé au lancement. Le programme ne vérifie pas qu'un argument existe avant d'y accéder. Le répertoire `html` est nettoyé à chaque exécution. |
-| `catalog.CatalogFactory` | Préfixe de fichier `Cours` ; séparateurs espace, point et tiret ; code de domaine `1` pour `MELODIE` et toute autre valeur pour `HARMONIE` | Définit quels fichiers sont retenus et comment leur nom est découpé en métadonnées. Cette convention est implicite et non configurable. |
+| `catalog.CatalogFactory` | Préfixes `Cours A` (`ARRANGEMENT`) et `Cours C` (`CONTREPOINT`), format numérique des autres cours ; séparateurs espace, point et tiret ; code de domaine `1` pour `MELODIE` et toute autre valeur pour `HARMONIE` | Définit quels fichiers sont retenus et comment leur nom est découpé en métadonnées. Cette convention est implicite et non configurable. |
 | `catalog.CatalogFactory` | Seuils des numéros de fichier : `< 10`, `< 15`, `< 25`, puis valeur 0 | Détermine le numéro de TP enregistré (0, 1 ou 2), même si cette donnée n'est pas utilisée pour la génération HTML actuelle. |
-| `catalog.CatalogElement` | Clé de tri `numéro de cours × 100`, décalage `+50` pour `HARMONIE` | Fixe le regroupement et l'ordre des entrées avant génération. |
+| `catalog.CatalogElement` | Clé de tri `numéro de cours × 100`, décalage `+50` pour `HARMONIE` ; `numéro de cours × 10000` pour `CONTREPOINT`, avec décalage `+5000` pour `ARRANGEMENT` | Fixe le regroupement et l'ordre des entrées avant génération, et distingue contrepoint et arrangement ayant le même numéro. |
 | `view.View` | Titre d'accueil `Polyphonies`, domaines générés et ordre de génération | Fixe le contenu de l'accueil et les domaines pris en charge, indépendamment des données d'entrée. |
-| `pagebuilder.HomePageBuilder` | Noms `home.html`, `melodie.html`, `harmonie.html` et libellés de liens | Fixe le nom de l'accueil ainsi que ses noms de pages cibles ; leur casse ne correspond pas aux noms de sortie des pages de domaine. |
-| `pagebuilder.DomainPageBuilder` | Noms construits comme `<DOMAINE>.html` et `<DOMAINE><cours>.html` ; numéro de fichier `0` prioritaire puis `2` comme repli ; tableau de 1000 cases | Fixe les noms de pages et le choix d'une entrée pour l'index. Le tableau suppose que les numéros de cours sont compris entre 0 et 999. |
+| `pagebuilder.HomePageBuilder` | Noms `home.html` et `<DOMAINE>.html` ainsi que les libellés de liens | Fixe le nom de l'accueil et les pages de domaines cibles. |
+| `pagebuilder.DomainPageBuilder`, `ContrepointConstants` | Noms construits comme `<DOMAINE>.html` et `<DOMAINE><cours>.html` ; priorité du fichier `0`, puis `2`, puis autre fichier avec titre provisoire ; titres CONTREPOINT des cours 41–55 dans une table | Fixe les noms de pages et la sélection du titre d'index. Les valeurs 41–55 sont provisoirement « Titre à déterminer ». |
 | `pagebuilder.CoursePageBuilder` | Affichage des numéros de fichier `0`, `5`, `14` et `24` ; dimensions `1200 × 600` ; noms `<DOMAINE><cours>.html` | Fixe quels documents sont intégrés aux pages de cours, leur taille et le format du nom de la page. |
 | `utils.html.UtilsHtml` | Élément HTML `<embed>` et type MIME `application/pdf` | Fixe le mécanisme de présentation des documents PDF. |
 | `view.DocumentHTML` | Langue `fr`, déclaration de charset `utf-8`, structure HTML et mode d'écriture du fichier | Fixe le squelette des pages. La déclaration annonce UTF-8, mais `FileWriter` utilise le charset par défaut de la machine ; le contenu effectivement écrit peut donc ne pas être en UTF-8. |
@@ -93,7 +95,7 @@ Le code est organisé en petits packages sous `src/main/java` :
 |---|---|
 | `control.Control` | Point d'entrée ; initialise les chemins, nettoie la sortie, lance l'indexation et la génération. |
 | `catalog.CatalogFactory` | Filtre les fichiers et extrait leurs métadonnées depuis leurs noms. |
-| `catalog.Catalog`, `CatalogElement`, `Domain` | Modèle en mémoire du catalogue, de ses entrées et des deux domaines. |
+| `catalog.Catalog`, `CatalogElement`, `Domain` | Modèle en mémoire du catalogue, de ses entrées et des domaines HARMONIE, CONTREPOINT, ARRANGEMENT et MELODIE. |
 | `view.View` | Ordonne les générations de la page d'accueil, des pages de domaine puis des pages de cours. |
 | `pagebuilder.*` | Stratégies de construction HTML : accueil, domaine ou cours. `BuildPageContext` délègue à la stratégie active. |
 | `view.DocumentHTML` | Assemble l'en-tête et le corps d'un document HTML puis l'écrit sur disque. |

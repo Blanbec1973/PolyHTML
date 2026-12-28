@@ -20,7 +20,13 @@ public class View {
         ctx.setBuildPageStrategy(new DomainPageBuilder(Domain.HARMONIE));
         ctx.applyBuildPageStrategy(this.catalog);
 
+        ctx.setBuildPageStrategy(new DomainPageBuilder(Domain.CONTREPOINT));
+        ctx.applyBuildPageStrategy(this.catalog);
+
         ctx.setBuildPageStrategy(new DomainPageBuilder(Domain.MELODIE));
+        ctx.applyBuildPageStrategy(this.catalog);
+
+        ctx.setBuildPageStrategy(new DomainPageBuilder(Domain.ARRANGEMENT));
         ctx.applyBuildPageStrategy(this.catalog);
 
         ctx.setBuildPageStrategy(new CoursePageBuilder());

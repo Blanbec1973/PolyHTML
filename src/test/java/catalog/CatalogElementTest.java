@@ -8,14 +8,17 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CatalogElementTest {
     @Test
-    void calculatesSortIndexesForExistingDomainsAndArrangements() {
+    void calculatesSortIndexesForExistingDomainsArrangementsAndContrepoint() {
         CatalogElement melody = element(12, Domain.MELODIE, 5);
         CatalogElement harmony = element(12, Domain.HARMONIE, 5);
         CatalogElement arrangement = element(2, Domain.ARRANGEMENT, 5);
+        CatalogElement contrepoint = element(2, Domain.CONTREPOINT, 5);
 
         assertEquals(1205, melody.hashCode());
         assertEquals(1255, harmony.hashCode());
-        assertEquals(20005, arrangement.hashCode());
+        assertEquals(25005, arrangement.hashCode());
+        assertEquals(20005, contrepoint.hashCode());
+        assertTrue(contrepoint.compareTo(arrangement) < 0);
         assertTrue(melody.compareTo(harmony) < 0);
     }
 

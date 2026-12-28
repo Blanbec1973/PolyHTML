@@ -7,27 +7,24 @@ Terminer la prise en charge fonctionnelle du catalogue d'arrangements, vérifier
 ## État actuel
 
 - **Reconnaissance des fichiers d'arrangement — réalisée :** les fichiers préfixés `Cours Axx - ` sont chargés dans le catalogue comme domaine `ARRANGEMENT`, avec `xx` comme numéro. Les autres cours restent reconnus.
+- **Reconnaissance et navigation CONTREPOINT — réalisée :** les fichiers `Cours Cxx - ` sont chargés comme domaine `CONTREPOINT`, indexés comme les arrangements, affichés depuis l'accueil et listés dans `CONTREPOINT.html`. Les titres provisoires des cours 41–55 sont dans `ContrepointConstants`.
 - **Java 25 — configuration et validation réalisées :** le `pom.xml` cible actuellement les sources et le bytecode Java 25 ; les tests et une génération représentative passent sous le JDK 25 installé.
-- **Exploitation des arrangements — à réaliser :** le `View` génère seulement les pages de domaines `HARMONIE` et `MELODIE`. Le constructeur de pages de cours peut produire une page `ARRANGEMENT<numéro>.html`, mais il n'existe pas encore de navigation dédiée aux arrangements. Les règles d'affichage des fichiers d'arrangement restent à confirmer.
+- **Exploitation des arrangements — réalisée :** la page d'accueil et `ARRANGEMENT.html` donnent accès aux cours d'arrangement du catalogue.
 - **Couverture de tests — base en place :** des tests existent pour le catalogue, ses éléments, le parseur, les constructeurs de pages, le contexte de stratégie, l'écriture HTML et la génération complète du site. Les tests passent sous Java 25 ; les tests de navigation des arrangements devront être étoffés lorsque leurs règles métier seront confirmées.
 
 ## Étape 1 — Exploiter fonctionnellement le catalogue des arrangements
 
 ### Décisions et travail à faire
 
-1. Confirmer le rôle des numéros `Axx` et des numéros de fichiers qui suivent le préfixe, ainsi que les documents qui doivent apparaître pour chaque arrangement.
-2. Définir où et comment les arrangements sont accessibles depuis le site : page de navigation dédiée, liens depuis une page existante, ou autre organisation attendue.
-3. Adapter `View` et les constructeurs de pages pour produire cette navigation et présenter les documents chargés dans le catalogue. Le comportement des cours mélodie et harmonie doit rester inchangé.
-4. S'assurer que le tri et le regroupement ne confondent pas des arrangements distincts avec des cours mélodie/harmonie qui portent le même numéro.
-5. Ajouter des tests de génération pour plusieurs arrangements, les fichiers associés à un arrangement, et les interactions avec les cours existants.
-6. Mettre à jour `Documentation.md` lorsque les règles fonctionnelles sont confirmées.
+1. Confirmer que les nouveaux fichiers renommés utilisent uniformément la forme `Cours Cxx - ...`, avec `xx` sur un ou deux chiffres.
+2. Vérifier la génération sur le dossier complet de cours, notamment la coexistence des domaines CONTREPOINT et ARRANGEMENT quand ils partagent un numéro.
+3. Remplacer progressivement les titres provisoires dans `ContrepointConstants` par les titres confirmés des cours 41–55.
 
 ### Critères de fin
 
-- Chaque arrangement chargé dans le catalogue est accessible depuis le site produit.
-- Les fichiers associés sont affichés conformément aux règles de métier confirmées.
-- Plusieurs arrangements et cours mélodie/harmonie peuvent coexister sans collision de nom ou de tri.
-- Les tests de génération confirment le résultat et les pages des cours existants restent inchangées.
+- Chaque arrangement et cours de contrepoint chargé est accessible depuis son index de domaine.
+- Les noms de page de cours restent distincts entre domaines.
+- Les tests de génération couvrent les préfixes `Cours Axx` et `Cours Cxx`.
 
 ## Étape 2 — Terminer la migration et valider Java 25
 
@@ -49,8 +46,8 @@ Les tests doivent couvrir les comportements publics de toutes les classes de pro
 | Zone de code | Tests |
 |---|---|
 | `Catalog`, `CatalogElement`, `Domain` | Ajout, accès, tri, calcul des index, égalité, copie et utilisation des domaines. |
-| `CatalogFactory` | Fichiers de cours historiques, préfixes `Cours A1` et `Cours A12`, fichiers ignorés, sous-dossiers et numéro d'arrangement invalide. |
-| `Control`, `View`, constructeurs de pages et stratégies | Tests directs des constructeurs et de `View`, plus génération de bout en bout : nettoyage de sortie, accueil, pages de domaines, pages de cours et page d'arrangement actuellement produite. |
+| `CatalogFactory` | Fichiers de cours historiques, préfixes `Cours Axx` et `Cours Cxx`, fichiers ignorés, sous-dossiers et numéros spéciaux invalides. |
+| `Control`, `View`, constructeurs de pages et stratégies | Tests directs des constructeurs et de `View`, plus génération de bout en bout : nettoyage de sortie, accueil, pages de domaines, pages de cours, arrangement et contrepoint. |
 | `BuildPageContext` et `BuildPageStrategy` | Délégation à la stratégie sélectionnée. |
 | `DocumentHTML` | Assemblage et écriture d'un document HTML. |
 | `UtilsHtml` | Construction de l'élément d'intégration PDF avec les dimensions demandées. |

@@ -21,6 +21,7 @@ public class DomainPageBuilder implements BuildPageStrategy {
         DocumentHTML documentHTML = new DocumentHTML();
         documentHTML.buildHead(String.valueOf(this.domain));
         StringBuilder str = new StringBuilder();
+        int [] tabCourses = new int[1000];
 
         str.append("\t<H1>").append(this.domain).append("</H1>\n");
 
@@ -29,6 +30,14 @@ public class DomainPageBuilder implements BuildPageStrategy {
                 String fileName = o1.getDomain().toString()+o1.getCourseNumber();
                 str.append("<a href=\"").append(Control.getRootSite()).append(fileName).append(".html\"");
                 str.append("\t<p>").append(o1.getCourseNumber()).append(" - ").append(o1.getSubject()).append("</p></a>\n");
+                tabCourses[o1.getCourseNumber()]= o1.getCourseNumber();
+            }
+            if (o1.getFileNumber() ==2 && o1.getDomain() == this.domain &&
+                    tabCourses[o1.getCourseNumber()] != o1.getCourseNumber()) {
+                String fileName = o1.getDomain().toString()+o1.getCourseNumber();
+                str.append("<a href=\"").append(Control.getRootSite()).append(fileName).append(".html\"");
+                str.append("\t<p>").append(o1.getCourseNumber()).append(" - ").append(o1.getSubject()).append("</p></a>\n");
+                tabCourses[o1.getCourseNumber()]= o1.getCourseNumber();
             }
         }
 
